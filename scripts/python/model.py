@@ -69,14 +69,14 @@ class ProductViewEvent(UserEvent):
         return f"{self.event_type}- {self.product_name}- {self.customer_surname} {self.customer_firstname}- {self.date_viewed}"
 
 class ProductPurchaseEvent(UserEvent):
-    def __init__(self, product_name, customer_surname, customer_firstname, date_purchased, unit_price, quanity):
+    def __init__(self, product_name, customer_surname, customer_firstname, date_purchased, unit_price, quantity):
         self.event_type = 'product_purchase'
         self.product_name = product_name
         self.customer_surname = customer_surname
         self.customer_firstname = customer_firstname
         self.date_purchased = date_purchased
         self.unit_price = unit_price
-        self.quanity = quanity
+        self.quantity = quantity
 
     def to_dict(self):
         return {
@@ -86,10 +86,10 @@ class ProductPurchaseEvent(UserEvent):
             'customer_surname': self.customer_surname,
             'date_purchased': self.date_purchased,
             'unit_price': self.unit_price,
-            'quanity': self.quanity
+            'quantity': self.quantity
         }
     
     def __repr__(self):
-        return f"{self.event_type}- {self.product_name}- {self.customer_name}- {self.date_purchased}- { self.unit_cost}- {self.quanity}"
+        return f"{self.event_type}- {self.product_name}- {self.customer_name}- {self.date_purchased}- { self.unit_cost}- {self.quantity}"
         
 

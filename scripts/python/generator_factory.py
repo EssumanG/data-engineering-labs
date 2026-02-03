@@ -65,7 +65,7 @@ class ProductPurchaseGenerator(UserEventGenerator):
         super().__init__()
         self.sub_folder = "product-purchase-events"
         self.filename = f"product_purchase_event_{uuid.uuid4()}.csv"
-        self.fieldnames = ['event_type', 'product_name', 'customer_surname', 'customer_firstname', 'date_purchased', 'unit_price', 'quanity']
+        self.fieldnames = ['event_type', 'product_name', 'customer_surname', 'customer_firstname', 'date_purchased', 'unit_price', 'quantity']
         
     def prepare_event(self) -> UserEvent:
         """Return list of product purchases by user event"""
@@ -80,7 +80,7 @@ class ProductPurchaseGenerator(UserEventGenerator):
                 customer_firstname = random.choice(CUSTOMER_NAMES).split(' ')[1],
                 customer_surname = random.choice(CUSTOMER_NAMES).split(' ')[0],
                 unit_price=PRODUCTS[v_prod_name],
-                quanity = random.randint(1, 5),
+                quantity = random.randint(1, 5),
                 date_purchased=(today - timedelta(days=random.randint(0, 30), minutes=random.randint(0, 60))).strftime("%d-%m-%Y, %H:%M:%S"))
                 
             self.events.append(event)

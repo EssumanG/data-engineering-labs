@@ -8,10 +8,11 @@ from utils import *
 SPARK_WORKDIR = os.getenv('SPARK_WORKDIR')
 POSTGRES_USER= os.getenv('POSTGRES_USER')
 POSTGRES_PASSWORD= os.getenv('POSTGRES_PASSWORD')
-
+POSTGRES_DB= os.getenv('POSTGRES_DB')
 
 output_sink = {
-    'url':f"jdbc:postgresql://postgres_db:5432/realtime_event_db",
+    'url':f"jdbc:postgresql://postgres_db:5432/{POSTGRES_DB}",
+    'dbname':f"{POSTGRES_DB}",
 
     'properties': {
     "user": POSTGRES_USER,

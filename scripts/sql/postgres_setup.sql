@@ -1,4 +1,4 @@
--- Active: 1746024913054@@localhost@5433@realtime_event_db@public
+-- Active: 1768996423872@@127.0.0.1@5433@realtime_db
 
 CREATE DATABASE RealTime_Event_DB
 
@@ -12,3 +12,12 @@ CREATE TABLE event_log(
     quantity INT,
     event_date TIMESTAMP 
 )
+
+ALTER TABLE event_log
+ADD CONSTRAINT event_log_pk UNIQUE (
+    event_type,
+    product_name,
+    customer_name,
+    event_date,
+    quantity
+);

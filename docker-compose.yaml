@@ -20,26 +20,34 @@ services:
     networks:
       - real-time-network 
   spark-master:
-    image: bitnami/spark:latest
+    image: my-spark-image:1.0
     container_name: real-time-spark-master
     user: root
     ports:
       - "7077:7077"
       - "8081:8080"
+      - "4040:4040"
     env_file:
       - .env
     volumes:
       - ./spark/apps:/opt/real-time-spark/spark/apps
       - ./spark/resources:/opt/real-time-spark/spark/resources 
       - ./e-commerce-user-events:/opt/real-time-spark/e-commerce-user-events
+      - ./spark/checkpoints:/opt/real-time-spark/tmp/checkpoints
     environment:
       - SPARK_MODE=master
       - SPARK_LOCAL_IP=spark-master
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
 
     networks:
       - real-time-network
   spark-worker:
-    image: bitnami/spark:latest
+    image: my-spark-image:1.0
     container_name: real-time-spark-worker
     user: root
     ports:
@@ -52,12 +60,19 @@ services:
     environment:
       - SPARK_MODE=worker
       - SPARK_MASTER_URL=spark://spark-master:7077
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
 
 
     volumes:
       - ./spark/apps:/opt/real-time-spark/spark/apps
       - ./spark/resources:/opt/real-time-spark/spark/resources 
       - ./e-commerce-user-events:/opt/real-time-spark/e-commerce-user-events
+      - ./spark/checkpoints:/opt/real-time-spark/tmp/checkpoints
     networks:
       - real-time-network
     

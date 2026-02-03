@@ -14,7 +14,7 @@ This document provides an overview of key performance metrics for a Spark Struct
 | **Batch Timestamp**   | 2025-05-01T11:07:41Z| 2025-05-01T11:07:41Z    | —              |
 | **Source Path**       | `/opt/real-time-spark/e-commerce-user-events/product-view-events` | `/opt/real-time-spark/e-commerce-user-events/product-purchase-events` | — |
 | **Input Rows**        | 28                  | 39                      | **67 rows**    |
-| **Input Rows/sec**    | 18.22 rows/sec      | 25.78 rows/sec          | **44.00 rows/sec** |
+| **Input Rows/sec**    | 18.22 rows/sec      |   25.78 rows/sec          | **44.00 rows/sec** |
 | **Processed Rows/sec**| 13.79 rows/sec      | 19.20 rows/sec          | **32.99 rows/sec** |
 | **Start Offset (log)**| 8                   | 8                       | —              |
 | **End Offset (log)**  | 9                   | 9                       | —              |
