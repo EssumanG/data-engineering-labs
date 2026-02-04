@@ -20,13 +20,14 @@ services:
     networks:
       - real-time-network 
   spark-master:
-    image: my-spark-image:1.0
+    image: my-spark-image:1.2
     container_name: real-time-spark-master
     user: root
     ports:
       - "7077:7077"
       - "8081:8080"
       - "4040:4040"
+      - "9095:9095"
     env_file:
       - .env
     volumes:
@@ -34,6 +35,7 @@ services:
       - ./spark/resources:/opt/real-time-spark/spark/resources 
       - ./e-commerce-user-events:/opt/real-time-spark/e-commerce-user-events
       - ./spark/checkpoints:/opt/real-time-spark/tmp/checkpoints
+      - ./spark/conf:/opt/spark/conf
     environment:
       - SPARK_MODE=master
       - SPARK_LOCAL_IP=spark-master
@@ -47,12 +49,13 @@ services:
     networks:
       - real-time-network
   spark-worker:
-    image: my-spark-image:1.0
+    image: my-spark-image:1.2
     container_name: real-time-spark-worker
     user: root
     ports:
       - "9091:8081"
       - "7000:7000"
+      - "9096:9095" # Prometheus metrics
     env_file:
       - .env
     depends_on:
@@ -76,6 +79,16 @@ services:
     networks:
       - real-time-network
     
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - spark-master
+    networks:
+      - real-time-network
 
 networks:
   real-time-network:

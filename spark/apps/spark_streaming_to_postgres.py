@@ -3,6 +3,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql.types import StructField, StructType, StringType, FloatType, IntegerType
 import os
 from utils import *
+from metrics_listener import MetricsListener
 
 
 SPARK_WORKDIR = os.getenv('SPARK_WORKDIR')
@@ -28,7 +29,7 @@ product_view_events_csv_dir ="../../e-commerce-user-events/product-view-events"
 #Create a local SparkSession
 spark = createSparkSession("RealTimeEventSreaming")
 
-
+spark.streams.addListener(MetricsListener())
 Product_View_Event_Schema = StructType([ 
     StructField('event_type', StringType(), True), 
     StructField('product_name', StringType(), True),

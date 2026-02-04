@@ -53,5 +53,15 @@ cd /opt/real-time-spark/spark/apps
 
 2. Run Spark application
 ```bash
-spark-submit --jars /opt/real-time-spark/spark/resources/postgresql-42.7.2.jar spark_streaming_to_postgres.py
+spark-submit \
+  --jars /opt/real-time-spark/spark/resources/postgresql-42.7.2.jar \
+  spark_streaming_to_postgres.py
+```
+OR
+```bash
+spark-submit \
+  --conf spark.metrics.conf=/opt/spark/conf/metrics.properties \
+  --packages io.prometheus:simpleclient_dropwizard:0.16.0,io.prometheus:simpleclient_common:0.16.0 \
+  --jars /opt/real-time-spark/spark/resources/postgresql-42.7.2.jar \
+  spark_streaming_to_postgres.py
 ```
