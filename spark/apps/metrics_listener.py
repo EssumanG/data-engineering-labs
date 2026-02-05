@@ -40,7 +40,7 @@ class MetricsListener(StreamingQueryListener):
         driver_cpu.set(p.cpu_percent(interval=None))
 
         # Optional: state store memory
-        if "stateOperators" in progress and progress.stateOperators:
+        if progress.stateOperators:
             total_state = sum(op.memoryUsedBytes for op in progress.stateOperators)
             state_memory.set(total_state)
         else:

@@ -16,6 +16,7 @@ def subscribe_csv_stream(spark, schema, file_dir):
     df = spark \
     .readStream \
     .option("header", "true") \
+    .option("maxFilesPerTrigger", 10) \
     .schema(schema) \
     .csv(file_dir)
 
@@ -90,7 +91,7 @@ def writeStream(df, output_sink):
     query = df.writeStream \
     .foreachBatch(lambda batch_df, batch_id: write_to_postgres_2(batch_df, batch_id, output_sink)) \
     .outputMode("append") \
-    .trigger(processingTime="3 seconds") \
+    .trigger(processingTime="5 seconds") \
     .option("checkpointLocation", "/opt/real-time-spark/tmp/checkpoints") \
     .start()
 

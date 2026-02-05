@@ -4,6 +4,7 @@
 ## Requirements
 - Docker
 - Docker Compose
+- Python 3 (for running the event generator locally)
 
 ## Project Setup
 ### Setup Instructions:
@@ -18,22 +19,44 @@
     ```
     git checkout spark/real-time-data-ingestion
     ```
-3. **Run Docker Compose**
+
+3. **Create `.env` file**
+    Before running the project, creat a `.env` file from the provided example:
+    ```bash
+    cp .env.example .env
+    ```
+    Then edit the `.env` with your environment-specific values. 
+    This will configure credentials, database settings, and other envrionment variable. 
+
+4. **Build Docker Image**
+    This projject requires a custome spark image. Build it using the Dockefile in the repository.
+    ```bash
+    docker build -t my-spark-image:1.2 .
+    ```
+5. **Run Docker Compose**
     Start the services defined in the docker-compose.yml:
     ```
     docker-compose up -d
     ```
 
-4. **Verify that the services are running**
+6. **Verify that the services are running**
     After running the command, the services (PostgreSQL and Spark) will be up and running in your Docker environment. You can check the status of the containers by running:
     ```
     docker ps
     ```
 
     ## Services Running:
-    - PostgreSQL Database: A PostgreSQL container running with the postgres_db service.
-    - Spark Master: The Spark master node available at port 7077.
-    - Spark Worker: A Spark worker node for processing tasks.
+    ### Running Services
+
+| Service           | Description                           | Access URL / Port         |
+|------------------|---------------------------------------|---------------------------|
+| PostgreSQL DB     | PostgreSQL container for event storage | `localhost:5433`          |
+| Spark Master      | Spark master node for cluster management | `localhost:8981`          |
+| Spark Worker      | Spark worker node for executing tasks | Internal only             |
+| Spark Driver UI   | Spark streaming query monitoring       | `localhost:4040`          |
+| Prometheus        | Metrics collection server              | `localhost:9090`          |
+| Grafana           | Dashboard for visualizing metrics      | `localhost:3000`          |
+
 
 
 ## Running Event Generator
@@ -57,11 +80,31 @@ spark-submit \
   --jars /opt/real-time-spark/spark/resources/postgresql-42.7.2.jar \
   spark_streaming_to_postgres.py
 ```
-OR
-```bash
-spark-submit \
-  --conf spark.metrics.conf=/opt/spark/conf/metrics.properties \
-  --packages io.prometheus:simpleclient_dropwizard:0.16.0,io.prometheus:simpleclient_common:0.16.0 \
-  --jars /opt/real-time-spark/spark/resources/postgresql-42.7.2.jar \
-  spark_streaming_to_postgres.py
-```
+
+
+*Notes:*
+-
+- If you modify the streaming script, stop the current Spark query before restarting.
+
+- Metrics are collected via Prometheus; Grafana dashboards can visualize input rows, processed rows, batch durations, and backlog metrics.
+
+- Checkpoint locations are configured in the script — deleting them resets stream offsets.
+
+
+## Grafana Dashboard
+
+A ready-made Grafana dashboard is available to visualize Spark Streaming metrics.  
+
+### Import Steps
+
+1. Open Grafana at `http://localhost:3000`  
+2. Go to **Dashboard → Import**  
+3. Paste the JSON snippet provided in this repository. `grafana_dashboard.json`
+4. Click **Import**  
+
+The dashboard will display:
+
+- Input rows/sec (green)  
+- Processed rows/sec (orange)  
+- Batch duration / falling behind (stat panel)  
+

@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y \
 # Python dependencies
 RUN pip3 install --no-cache-dir \
     pandas \
+    psutil \
     psycopg2-binary\
     prometheus_client
 
