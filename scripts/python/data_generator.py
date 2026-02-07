@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-KAFKA_BROKER = os.environ.get("KAFKA_BROKER")
+KAFKA_BROKER_LOCALHOST = os.environ.get("KAFKA_BROKER_LOCALHOST")
 KAFKA_TOPIC_NAME = os.environ.get("TOPIC_NAME")
 if __name__ == "__main__":
     csv_config = GeneratorConfig(
@@ -17,7 +17,7 @@ if __name__ == "__main__":
 )
     kafka_config = GeneratorConfig(
         output_mode=OutputMode.KAFKA,
-        kafka_bootstrap_servers=KAFKA_BROKER,
+        kafka_bootstrap_servers=KAFKA_BROKER_LOCALHOST,
         kafka_topic=KAFKA_TOPIC_NAME
     )
     factory = ConcreteGeneratorFactory(kafka_config)

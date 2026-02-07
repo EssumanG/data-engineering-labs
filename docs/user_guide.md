@@ -80,6 +80,14 @@ spark-submit \
   --jars /opt/real-time-spark/spark/resources/postgresql-42.7.2.jar \
   spark_streaming_to_postgres.py
 ```
+OR
+```bash
+spark-submit \
+  --jars /opt/real-time-spark/spark/resources/postgresql-42.7.2.jar \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0,org.apache.kafka:kafka-clients:3.6.1 \
+  spark_streaming_to_postgres_from_kafka.py
+
+```
 
 
 *Notes:*

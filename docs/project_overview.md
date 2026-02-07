@@ -17,7 +17,8 @@ This project presents a real-time data pipeline that simulates an e-commerce pla
 - PostgreSQL
 - Python (for data generation)
 - SQL (for database setup)
-
+- Apache Kafka (event streaming platform)
+- Prometheus & Grafana (for monitoring)
 
 ## Project Folder Structure
 ```
@@ -38,8 +39,7 @@ real-time-data-ingestion/
 ├──scripts/
 |   ├── python/                    # script generating the dummy ecommerce product evnnts by users
 |   └─── sql/                     # sql script to create database and table
-├── docs/
-|   └─── sql/                      # Setup instructions
+├── docs/                      # Setup instructions
 └── .env                         # Environment variables like POSTGRES_PASSWORD
 ```
 
@@ -49,22 +49,35 @@ real-time-data-ingestion/
 ### Project Architecture
 ![System Architecture](./system_architecture.png)
 - **Data Ingestion Simulation**  
-  The system uses the **Factory Design Pattern** to modularly and extensibly manage event generators. Each event generator creates randomized, dummy data that is exported to a **new, uniquely named CSV file** on each execution.
+  The system uses the **Factory Design Pattern** to modularly and extensibly manage event generators. Each event generator can now either:
+    - Write directly to a CSV file, or
+    - Publish events to a Kafka topic for real-time streaming.
 
   #### Event Generation and Export
     On each run:
     - The system generates 25–50 random events of each type.
+    If writing to CSV:
         - Creates a new `.csv` file in the appropriate subdirectory:
         - `product-view-events/`
         - `product-purchase-events/`
     - File names are suffixed with a UUID, e.g.:
         - `product_view_events_18e07c3a.csv`
         - `product_purchase_event_a8b83b92.csv`
+    - If publishing to Kafka: sends events to the configured Kafka topic.
 
 
 
 - **Streaming Data Using Spark Structured Streaming**  
-  Spark monitors the directories where CSVs are generated and processes new files, transforming the data and writing results into PostgreSQL.
+ - Spark monitors the directories where CSVs are generated and processes new files
+  `OR`
+  Spark monitors Kafka topics for new events.
+  - Data is transformed (e.g., combining date columns, deduplication, casting types).
+  - Transformed events are written to PostgreSQL using Spark’s JDBC connector.
 
 - **Load Data in PostgreSQL Database**  
-  Transformed streaming data is loaded into a PostgreSQL event log table using Spark's JDBC connector.
+  - Transformed streaming data is loaded into a PostgreSQL event log table.
+  - Supports UPSERT logic to prevent duplicate entries while maintaining consistency.
+
+- **Monitoring and Metrics**
+  - Spark streaming performance metrics (e.g., batch processing time, input/output rate, state store size) are exposed to Prometheus.
+  - Grafana dashboards visualize Spark performance in real time, allowing proactive monitoring and optimization.

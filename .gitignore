@@ -5,3 +5,4 @@ __pycache__
 spark/checkpoints/
 e-commerce-user-events/
 e-commerce-user-events
+venv/
